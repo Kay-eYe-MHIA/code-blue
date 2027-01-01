@@ -110,7 +110,7 @@ class Monitor {
 /* ---------- navigation ---------- */
 let screen = 'home';
 function go(id) {
-  screen = id;
+  screen = id; voxStop();
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
   scrollTo(0, 0);
   if (id === 'home') renderHome();
@@ -125,7 +125,7 @@ document.addEventListener('click', e => {
   const to = b.dataset.go;
   if (to === 'cases') { const i = CASES.findIndex(c => !save.stars[c.id]); openBrief(i < 0 ? 0 : i); } else go(to);
 });
-$('muteBtn').onclick = () => { muted = !muted; $('muteBtn').textContent = 'Sound: ' + (muted ? 'off' : 'on'); };
+$('muteBtn').onclick = () => { muted = !muted; if (muted) voxStop(); $('muteBtn').textContent = 'Sound: ' + (muted ? 'off' : 'on'); };
 
 function renderHome() {
   const total = CASES.reduce((a, c) => a + (save.stars[c.id] || 0), 0);
@@ -194,6 +194,7 @@ function say(who, text, cls) {
   const p = document.createElement('p'); if (cls) p.className = cls;
   p.innerHTML = `<span class="who ${who}">${name}</span>${text}`;
   const L = $('log'); L.appendChild(p); L.scrollTop = L.scrollHeight;
+  speak(who, text);
 }
 function pt(n, msg) {
   if (n < 0) { S.errors++; S.combo = 0; } else if (n > 0) { S.combo++; S.maxCombo = Math.max(S.maxCombo, S.combo); if (S.combo >= 3) n += Math.min(S.combo, 10) * 2; }
@@ -459,7 +460,7 @@ function tick(dtReal) {
   // scripted interruptions
   const ev = S.events[S.evi];
   if (ev && S.t >= ev.t && !S.prompts.length) {
-    S.evi++; const me = S;
+    S.evi++; const me = S; speak(ev.who, ev.text);
     ask(ev.text, shuffle(ev.choices.map(c => ({ l: c.l, cb() { if (c.ok) S.evOK++; pt(c.ok ? 40 : -30, c.fb); } }))), 14000, () => { if (S === me) pt(-15, 'Team question left unanswered'); });
   }
   const p = S.prompts[0];

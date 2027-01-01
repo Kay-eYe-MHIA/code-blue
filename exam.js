@@ -103,6 +103,7 @@ function xSay(who, text, cls) {
   const p = document.createElement('p'); if (cls) p.className = cls;
   p.innerHTML = `<span class="who ${who}">${who === 'YOU' ? 'YOU' : TEAM[who] || (who === 'SYS' ? 'RESULT' : who)}</span>${text}`;
   L.appendChild(p); L.scrollTop = L.scrollHeight;
+  speak(who === 'SYS' ? 'MO' : who, text);
 }
 function xPanel() {
   const { st, r } = X;
@@ -161,7 +162,7 @@ function xNextViva() {
   if (!X || X.viva != null) return;
   if (!X.vq.length) { if (X.handing) return xPlan(); X.paused = false; return; }
   const k = X.vq.shift(), v = X.st.vivas[k], SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  X.viva = k; X.paused = true; X.vEnd = Date.now() + VIVA_SECS * 1000; tone(1200, 0.12, 'sine', 0.05);
+  speak('MO', v.q); X.viva = k; X.paused = true; X.vEnd = Date.now() + VIVA_SECS * 1000; tone(1200, 0.12, 'sine', 0.05);
   $('xViva').classList.add('on');
   $('xViva').innerHTML = `<div class="xvbox"><small class="xst">QUESTION FROM YOUR SENIOR · the patient clock is paused · <b id="xVT">${mmss(VIVA_SECS)}</b></small>
     <p class="xq">${v.q} <small>[${v.max} marks]</small></p>
