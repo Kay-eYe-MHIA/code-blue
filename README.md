@@ -13,7 +13,7 @@ Open `index.html` in a browser. No build step, no dependencies.
 Educational simulation only. The hospital, staff and patients are fictional and the game is not
 affiliated with KKM. Follow current AHA/NCORT guidelines and local protocols.
 
-## HO assessment (Penilaian HO)
+## HO Assessment
 
 A PIN-protected, timed assessment (default 60 minutes) built from live simulated patients rather than a question paper:
 STEMI, polytrauma with tension pneumothorax, septic shock, necrotising fasciitis, severe upper GI bleed, dengue,

@@ -28,7 +28,7 @@ function examHome() {
       <li>When you have done all you can, hand the patient over and choose the disposition. You cannot go back to a patient.</li>
       <li>Copying, printing and leaving this window are blocked or logged, and your name is watermarked on every screen.</li></ul></div>
     <label class="xl">Full name<input id="xName" autocomplete="off" maxlength="60" placeholder="Dr …"></label>
-    <label class="xl">Posting / group (optional)<input id="xGroup" autocomplete="off" maxlength="40" placeholder="e.g. ETD, Group 3"></label>
+    <label class="xl">Date of posting<input id="xGroup" autocomplete="off" maxlength="40" placeholder="e.g. Jan–Jun 2026"></label>
     <label class="chk xd"><input type="checkbox" id="xAgree"> I will work on my own and will not copy, photograph or share these cases.</label>
     <p id="xErr" class="fb bad"></p>
     <div class="row"><button class="btn ghost" id="xAssessor">Assessor</button><button class="btn ghost" data-go="home">Back</button><button class="btn go" id="xStart">Start assessment</button></div>`;
@@ -309,7 +309,7 @@ const xRef = A => { let h = 5381; for (const c of A.name + A.t0 + JSON.stringify
 const xFlags = A => `left window ${A.flags.away}×, screenshot/print keys ${A.flags.shot}×, copy/paste ${A.flags.copy}×, reloads ${A.flags.reload}×`;
 function xSummary(A) {
   const m = markAll(A);
-  return `CODE BLUE — HO ASSESSMENT\nName: ${A.name}${A.group ? ' (' + A.group + ')' : ''}\nDate: ${new Date(A.t0).toLocaleString()}\nTime used: ${mmss(A.secs)} of ${EXAM_MIN}:00${A.timeout ? ' (timed out)' : ''}\nMarks: ${m.got}/${EXAM_TOTAL} (${m.pct}%) — ${m.band}\n`
+  return `CODE BLUE — HO ASSESSMENT\nName: ${A.name}${A.group ? '\nDate of posting: ' + A.group : ''}\nDate: ${new Date(A.t0).toLocaleString()}\nTime used: ${mmss(A.secs)} of ${EXAM_MIN}:00${A.timeout ? ' (timed out)' : ''}\nMarks: ${m.got}/${EXAM_TOTAL} (${m.pct}%) — ${m.band}\n`
     + m.per.map(p => `  ${p.title}: ${p.got}/${p.max}${p.outcome ? ' — patient ' + p.outcome.toLowerCase() : ''}${p.seen ? '' : ' — not reached'}`).join('\n') + `\nCritical errors: ${m.crit.length}\nIntegrity: ${xFlags(A)}\nRef: ${xRef(A)}`;
 }
 async function xCopy(A) { try { await navigator.clipboard.writeText(xSummary(A)); $('xErr').className = 'fb good'; $('xErr').textContent = 'Summary copied.'; } catch (e) { $('xErr').className = 'fb'; $('xErr').innerHTML = `<textarea rows="12" readonly>${esc(xSummary(A))}</textarea>`; } }
