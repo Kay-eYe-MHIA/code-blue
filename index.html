@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Code Blue — Zon Merah ACLS Simulator</title>
+<meta name="claude:search" content="Code Blue is a real-time ACLS resuscitation training game set in the Red Zone of a fictional Malaysian government hospital emergency department. The player leads a code team through thirteen cardiac arrest and peri-arrest cases with a live ECG monitor, defibrillator, drugs and reversible causes, plus an overcrowded-shift option, a mass-casualty disaster triage mode, a CPR rhythm drill, an ECG recognition quiz, a PIN-protected, timed house officer assessment built from live simulated patients with typed or spoken answers and an illustrated guide to hospital staff uniforms. Dark hospital-monitor look with English and Bahasa Malaysia dialogue. Educational medical simulation, megacode trainer.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ HOME ============ -->
+<section id="home" class="screen on">
+  <header class="hero">
+    <div class="sign"><span class="dot"></span> ZON MERAH · JABATAN KECEMASAN &amp; TRAUMA</div>
+    <h1>CODE BLUE</h1>
+    <p class="tag">You are the MO on call at <b>Hospital Seri Cahaya</b>. Lead the team. Read the monitor. Bring them back.</p>
+    <div class="rank" id="rank"></div>
+  </header>
+  <div class="modes">
+    <button class="mode m-red" data-go="cases"><b>Code Blue</b><span>13 live resus cases · you run the code</span></button>
+    <button class="mode m-yel" data-go="cpr"><b>Latihan CPR</b><span>30:2 rhythm drill · tap to the beat</span></button>
+    <button class="mode m-grn" data-go="quiz"><b>Cabaran ECG</b><span>10 strips · name the rhythm fast</span></button>
+    <button class="mode m-dis" data-go="mci"><b>Mod Bencana</b><span>Mass casualty · triage under pressure</span></button>
+    <button class="mode m-exam" data-go="exam"><b>Penilaian HO</b><span>PIN access · 7 live patients · timed and marked</span></button>
+    <button class="mode m-blu" data-go="staff"><b>Pakaian Anggota</b><span>Staff guide · who wears what</span></button>
+  </div>
+  <h2 class="sec">Senarai kes · Case board</h2>
+  <div id="caseGrid" class="cases"></div>
+  <footer class="foot">Educational simulation only — fictional hospital and patients, not affiliated with KKM. Simulated ECGs, compressed time. Always follow current AHA/NCORT guidelines and your local protocols.
+    <button id="muteBtn" class="link">Sound: on</button></footer>
+</section>
+
+<!-- ============ BRIEF ============ -->
+<section id="brief" class="screen">
+  <div class="card briefcard">
+    <div class="sign"><span class="dot"></span> TRIAGE → ZON MERAH</div>
+    <h2 id="bTitle"></h2>
+    <p id="bText"></p>
+    <div class="team" id="bTeam"></div>
+    <div class="howto">
+      <b>How to run the code</b>
+      <ul>
+        <li>Time runs <b>4× fast</b> and never pauses. A 2-minute CPR cycle is 30 real seconds.</li>
+        <li>Attach the monitor, check rhythm &amp; pulse, then treat what you see.</li>
+        <li>CPR artefact hides the rhythm — you must pause compressions (briefly!) to analyse.</li>
+        <li>Shock safely: charge → <b>CLEAR</b> → shock → resume CPR at once.</li>
+        <li>Look for the reversible cause: history, examination, VBG, ultrasound.</li>
+      </ul>
+    </div>
+    <label class="crowd"><input type="checkbox" id="crowdChk"> <b>Syif sesak</b> — overcrowded shift: ED at 185%, team stretched (tasks 40% slower), extra chaos. Score ×1.5.</label>
+    <div class="row"><button class="btn ghost" data-go="home">Back</button><button class="btn go" id="startCase">Terima kes · Start</button></div>
+  </div>
+</section>
+
+<!-- ============ GAME ============ -->
+<section id="game" class="screen">
+  <div class="topbar">
+    <button class="btn ghost sm" id="quitBtn">✕ Quit</button>
+    <div class="ttl" id="gTitle"></div>
+    <div class="clock"><small>CODE CLOCK</small><b id="gClock">00:00</b></div>
+    <div class="score"><small>COMBO</small><b id="gCombo">×0</b></div>
+    <div class="score"><small>SCORE</small><b id="gScore">0</b></div>
+  </div>
+  <div class="grid">
+    <div class="col">
+      <div class="monitor">
+        <div class="mwrap"><canvas id="mon"></canvas><div id="noSig" class="nosig">NO SIGNAL<br><small>attach monitor &amp; pads</small></div></div>
+        <div class="vitals">
+          <div class="v g"><small>HR</small><b id="vHR">--</b></div>
+          <div class="v c"><small>SpO₂</small><b id="vSp">--</b></div>
+          <div class="v w"><small>NIBP</small><b id="vBP">--/--</b></div>
+          <div class="v y"><small>EtCO₂</small><b id="vCO">--</b></div>
+        </div>
+      </div>
+      <div class="board">
+        <div class="bcell"><small>CPR CYCLE</small><b id="bCycle">--:--</b><div class="bar"><i id="bCycleBar"></i></div></div>
+        <div class="bcell"><small>CPR QUALITY</small><b id="bQual">--</b><div class="bar"><i id="bQualBar"></i></div></div>
+        <div class="bcell"><small>BRAIN PERFUSION</small><b id="bPerf">100%</b><div class="bar"><i id="bPerfBar"></i></div></div>
+        <div class="bcell"><small>SHOCKS</small><b id="bShock">0</b></div>
+        <div class="bcell"><small>ADRENALINE</small><b id="bAdr">0</b><em id="bAdrT"></em></div>
+        <div class="bcell"><small>AMIODARONE</small><b id="bAmio">0</b></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="scene" id="scene"></div>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+  <div id="prompt" class="prompt"></div>
+  <div class="actions">
+    <div class="tabs" id="tabs"></div>
+    <div class="panel" id="panel"></div>
+  </div>
+</section>
+
+<!-- ============ DEBRIEF ============ -->
+<section id="debrief" class="screen">
+  <div class="card">
+    <div class="sign" id="dSign"></div>
+    <h2 id="dTitle"></h2>
+    <div class="stars" id="dStars"></div>
+    <div class="badges" id="dBadges"></div>
+    <div class="dstats" id="dStats"></div>
+    <h3>Code record</h3>
+    <ul class="ledger" id="dLedger"></ul>
+    <h3>Teaching points</h3>
+    <ul class="teach" id="dTeach"></ul>
+    <div class="row"><button class="btn ghost" data-go="home">Case board</button><button class="btn go" id="retryBtn">Retry</button><button class="btn go" id="nextBtn">Next case →</button></div>
+  </div>
+</section>
+
+<!-- ============ CPR DRILL ============ -->
+<section id="cpr" class="screen">
+  <div class="card center">
+    <div class="sign"><span class="dot y"></span> LATIHAN CPR · 3 CYCLES OF 30:2</div>
+    <h2 id="cTitle">Push hard, push fast</h2>
+    <p id="cMsg">Tap the button (or press <kbd>Space</kbd>) at 100–120 per minute. After 30 compressions, give 2 breaths: hold for about 1 second each.</p>
+    <div class="gauge"><div class="zone"></div><i id="cNeedle"></i><span class="l">60</span><span class="m">100–120</span><span class="r">160</span></div>
+    <div class="cstats"><div><small>RATE</small><b id="cRate">--</b></div><div><small>COUNT</small><b id="cCount">0/30</b></div><div><small>ON TARGET</small><b id="cHit">0</b></div><div><small>CYCLE</small><b id="cCyc">1/3</b></div></div>
+    <button id="cBtn" class="pump">START</button>
+    <label class="chk"><input type="checkbox" id="cMet" checked> Metronome (110/min)</label>
+    <p class="best" id="cBest"></p>
+    <div class="row"><button class="btn ghost" data-go="home">Back</button></div>
+  </div>
+</section>
+
+<!-- ============ DISASTER MODE ============ -->
+<section id="mci" class="screen">
+  <div class="card">
+    <div class="sign"><span class="dot"></span> PELAN TINDAKAN BENCANA · DISASTER MODE</div>
+    <h2>Mod Bencana</h2>
+    <div id="mBody"></div>
+  </div>
+</section>
+
+<!-- ============ HO ASSESSMENT ============ -->
+<section id="exam" class="screen">
+  <div class="card wide">
+    <div class="sign"><span class="dot"></span> PENILAIAN HO · HOUSE OFFICER ASSESSMENT</div>
+    <div id="xBody"></div>
+  </div>
+  <div id="xWater" aria-hidden="true"></div>
+  <div id="xCover"><div><b>Assessment hidden</b><p>You left the assessment window or pressed a capture key. This has been logged.</p><p>Tap to continue.</p></div></div>
+</section>
+
+<!-- ============ STAFF GUIDE ============ -->
+<section id="staff" class="screen">
+  <div class="card wide">
+    <div class="sign"><span class="dot"></span> PAKAIAN ANGGOTA · STAFF GUIDE</div>
+    <h2>Siapa pakai apa?</h2>
+    <p class="note">Know who is who on the floor by their uniform. Simplified illustration of the usual public-hospital dress code — colours and details can differ between hospitals.</p>
+    <div id="staffList"></div>
+    <div class="row"><button class="btn ghost" data-go="home">Back</button></div>
+  </div>
+</section>
+
+<!-- ============ ECG QUIZ ============ -->
+<section id="quiz" class="screen">
+  <div class="card center">
+    <div class="sign"><span class="dot g"></span> CABARAN ECG · LEAD II</div>
+    <h2 id="qTitle">What is the rhythm?</h2>
+    <div class="mwrap q"><canvas id="qmon"></canvas></div>
+    <div class="cstats"><div><small>STRIP</small><b id="qN">1/10</b></div><div><small>SCORE</small><b id="qScore">0</b></div><div><small>TIME</small><b id="qTime">15</b></div></div>
+    <div id="qOpts" class="opts"></div>
+    <p id="qFb" class="fb"></p>
+    <p class="best" id="qBest"></p>
+    <div class="row"><button class="btn ghost" data-go="home">Back</button><button class="btn go" id="qStart">Start</button></div>
+  </div>
+</section>
+
+<script src="data.js"></script>
+<script src="game.js"></script>
+<script src="exam-data.js"></script>
+<script src="exam.js"></script>
+</body>
+</html>
