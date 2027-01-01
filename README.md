@@ -15,7 +15,7 @@ affiliated with KKM. Follow current AHA/NCORT guidelines and local protocols.
 
 ## HO assessment (Penilaian HO)
 
-A PIN-protected, timed assessment (default 55 minutes) built from live simulated patients rather than a question paper:
+A PIN-protected, timed assessment (default 60 minutes) built from live simulated patients rather than a question paper:
 STEMI, polytrauma with tension pneumothorax, septic shock, necrotising fasciitis, severe upper GI bleed, dengue,
 plus a rapid triage counter. Each patient has a running clock, a live monitor and vital signs that improve or
 deteriorate with the candidate's orders (Assess / Investigate / Treat / Call & plan). The MO or specialist interrupts
@@ -28,3 +28,16 @@ with questions that are answered by typing or by voice.
 - Attempts are stored in the browser of the device used.
 - Copy/print/context menu are blocked, leaving the window is logged, and the candidate's name is watermarked.
   These are deterrents only: a web page cannot stop a phone camera, and the PINs and marking scheme are in the page source.
+
+### Results to interpret
+
+In the assessment, investigations come back as raw material, not as a report: a drawn 12-lead ECG, laboratory
+sheets without abnormal flags, and schematic radiographs (`exam-media.js`). They open enlarged on a tap, stay on a
+results tray, and the senior asks the candidate to interpret them. The ECGs and films are illustrations generated
+by the page, not real patient recordings.
+
+## Staff voices
+
+Team members speak their lines aloud (`vox.js`, clips in `audio/`). The clips were generated with ElevenLabs using
+Malaysian-accent voices, one per character. Lines containing changing numbers use a generic spoken version.
+"Sound: off" on the home screen silences them.

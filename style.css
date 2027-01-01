@@ -231,3 +231,20 @@ body.xlock #exam{user-select:none;-webkit-user-select:none;-webkit-touch-callout
 .xvbox{width:min(720px,100%);background:var(--panel);border:2px solid var(--amber);border-radius:12px;padding:16px 18px;box-shadow:0 20px 60px #000a}
 .xstem.xbig{font-size:19px;min-height:84px}
 .xrub.one{columns:1}.xrub code{color:var(--mute);margin-right:6px}
+.xres{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-height:40px}
+.xres small{color:var(--mute);font-size:10.5px;letter-spacing:.08em;margin-right:4px}
+#xLight{display:none;position:fixed;inset:0;z-index:45;background:#05090be8;place-items:center;padding:12px;overflow:auto}
+#xLight.on{display:grid}
+.xlbox{width:min(1040px,100%);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.xlbox.xr{width:min(620px,100%)}.xlbox.lab{width:min(640px,100%)}
+.xlhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.xecg{display:block;width:100%;border-radius:6px;background:#fff6f4}
+.xray{display:block;width:100%;max-height:78vh;border-radius:6px;background:#000}
+.xlab{background:#fbfbf7;color:#1b1f22;border-radius:6px;padding:12px 14px;font-size:14.5px}
+.xlabh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #1b1f22;padding-bottom:5px;margin-bottom:6px}
+.xlabh span{font-size:10.5px;letter-spacing:.1em;color:#667}
+.xlab table{width:100%;border-collapse:collapse}.xlab th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#667;padding:3px 6px 3px 0}
+.xlab td{padding:4px 6px 4px 0;border-top:1px solid #e3e3da;font-variant-numeric:tabular-nums}.xlab p{margin:8px 0 0;font-size:13px;color:#445}
+.xvbox{max-height:94vh;overflow:auto}.xvbox:has(.xvm){width:min(900px,100%)}
+.xvm{position:relative;cursor:zoom-in;margin:6px 0 10px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.xvm.xr{max-width:300px}.xvm.lab{max-width:520px}.xvm>small{position:absolute;right:6px;bottom:4px;background:#000a;color:#fff;border-radius:4px;padding:1px 6px;font-size:11px}

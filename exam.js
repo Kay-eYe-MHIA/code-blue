@@ -86,7 +86,7 @@ function xSim() {
         <div class="xmini"><span>Temp <b id="xT">--</b></span><span>GCS <b id="xG">--</b></span><span id="xStat"></span></div>
         <div class="cas"><small class="xst">STATION ${E.si + 1} · ${st.title.toUpperCase()}</small><p class="xstem">${st.stem}</p></div>
       </div>
-      <div class="col"><div class="scene" id="xScene">${sceneSVG().replace(/id="/g, 'id="x_').replace('CODE CLOCK', 'MASA')}</div><div class="log" id="xLog"></div></div>
+      <div class="col"><div class="scene" id="xScene">${sceneSVG().replace(/id="/g, 'id="x_').replace('CODE CLOCK', 'MASA')}</div><div class="xres" id="xRes"></div><div class="log" id="xLog"></div></div>
     </div>
     <div class="actions"><div class="tabs" id="xTabs"></div><div class="panel" id="xPanel"></div></div>
     <div class="row"><button class="btn go" id="xHand">Hand over patient →</button></div>
@@ -96,7 +96,8 @@ function xSim() {
   $('xPanel').onclick = e => { const b = e.target.closest('[data-x]'); if (b) xDo(b.dataset.x); };
   $('xHand').onclick = () => { if (!$('xHand').dataset.sure) { $('xHand').dataset.sure = 1; $('xHand').textContent = 'Press again to hand over — you cannot return'; setTimeout(() => { const h = $('xHand'); if (h) { delete h.dataset.sure; h.textContent = 'Hand over patient →'; } }, 4000); return; } xHandover(); };
   xSay('SN', r.order.length ? 'Doktor, the patient is still waiting for you.' : 'Doktor! New patient in Zon Merah. What do you want us to do?', 'info');
-  xPanel(); xVitals(); scrollTo(0, 0); examClock();
+  $('xRes').onclick = e => { const b = e.target.closest('[data-m]'); if (b) xLightOpen(st, b.dataset.m, r); };
+  xPanel(); xResults(); xVitals(); scrollTo(0, 0); examClock();
 }
 function xSay(who, text, cls) {
   const L = $('xLog'); if (!L) return;
@@ -104,6 +105,10 @@ function xSay(who, text, cls) {
   p.innerHTML = `<span class="who ${who}">${who === 'YOU' ? 'YOU' : TEAM[who] || (who === 'SYS' ? 'RESULT' : who)}</span>${text}`;
   L.appendChild(p); L.scrollTop = L.scrollHeight;
   speak(who === 'SYS' ? 'MO' : who, text);
+}
+function xResults() {
+  const { st, r } = X, ids = r.order.filter(id => actOf(st, id)[4].m && !X.busy[id]);
+  $('xRes').innerHTML = ids.length ? '<small>RESULTS · tap to view</small>' + ids.map(id => `<button class="btn sm" data-m="${id}">${actOf(st, id)[2]}</button>`).join('') : '<small>RESULTS · nothing back yet</small>';
 }
 function xPanel() {
   const { st, r } = X;
@@ -125,6 +130,7 @@ function xDo(id) {
     if (o.d) X.dm *= o.d;
     if (o.r) xSay('SYS', o.r, o.e < 0 ? 'bad' : 'info'); else xSay('SN', `${a[2]} — done, doktor.`, 'good');
     st.vivas.forEach((v, k) => { if (v.on === id && !r.vivas[k]) X.vq.push(k); });
+    if (o.m) { xResults(); if (!X.vq.length && X.viva == null) xLightOpen(st, id, r); }
     xPanel(); xVitals(); xSave(); xNextViva();
   }, ACT_MS);
 }
@@ -162,14 +168,15 @@ function xNextViva() {
   if (!X || X.viva != null) return;
   if (!X.vq.length) { if (X.handing) return xPlan(); X.paused = false; return; }
   const k = X.vq.shift(), v = X.st.vivas[k], SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  speak('MO', v.q); X.viva = k; X.paused = true; X.vEnd = Date.now() + VIVA_SECS * 1000; tone(1200, 0.12, 'sine', 0.05);
+  speak('MO', v.q); X.viva = k; X.paused = true; X.vEnd = Date.now() + (v.secs || VIVA_SECS) * 1000; xLightClose(); const vm = v.show ? xMediaOf(X.st, v.show, X.r) : null; tone(1200, 0.12, 'sine', 0.05);
   $('xViva').classList.add('on');
-  $('xViva').innerHTML = `<div class="xvbox"><small class="xst">QUESTION FROM YOUR SENIOR · the patient clock is paused · <b id="xVT">${mmss(VIVA_SECS)}</b></small>
-    <p class="xq">${v.q} <small>[${v.max} marks]</small></p>
+  $('xViva').innerHTML = `<div class="xvbox"><small class="xst">QUESTION FROM YOUR SENIOR · the patient clock is paused · <b id="xVT">${mmss(v.secs || VIVA_SECS)}</b></small>
+    <p class="xq">${v.q} <small>[${v.max} marks]</small></p>${vm ? `<div class="xvm ${vm.k}" data-m="${v.show}" title="Tap to enlarge">${vm.html}<small>Tap to enlarge</small></div>` : ''}
     <textarea id="xText" rows="5" placeholder="Answer in point form…" spellcheck="false" autocomplete="off"></textarea>
     <div class="xvoice">${SR ? `<button class="btn sm" id="xMic">● Voice answer</button><button class="btn sm ghost" id="xLang">${E.lang === 'ms-MY' ? 'BM' : 'EN'}</button>` : ''}<span id="xMicMsg">${SR ? 'Speak clearly; check the text before you answer.' : 'Voice input is not available in this browser — please type.'}</span></div>
     <div class="row"><button class="btn go" id="xVGo">Answer →</button></div></div>`;
-  $('xVGo').onclick = xVivaDone; $('xText').focus();
+  $('xVGo').onclick = xVivaDone; xMediaInit($('xViva')); if (!vm) $('xText').focus();
+  if (vm) $('xViva').querySelector('.xvm').onclick = () => xLightOpen(X.st, v.show, X.r);
   if ($('xMic')) { $('xMic').onclick = examMic; $('xLang').onclick = () => { E.lang = E.lang === 'ms-MY' ? 'en-US' : 'ms-MY'; $('xLang').textContent = E.lang === 'ms-MY' ? 'BM' : 'EN'; examMicStop(); }; }
 }
 function xVivaDone() {
@@ -196,7 +203,7 @@ function xPlan() {
   scrollTo(0, 0); examClock();
 }
 function xStationEnd() {
-  X = null; E.si++; E.phase = 'brief';
+  xLightClose(); X = null; E.si++; E.phase = 'brief';
   if (E.si >= EXAM.length) return examFinish();
   xSave(); xBrief();
 }
@@ -217,7 +224,7 @@ function xTriTick() { const left = (X.end - Date.now()) / 1000; if (left <= 0) r
 
 /* ---------- clocks ---------- */
 function examFinish(timeout) {
-  examMicStop(); X = null; E.done = true; E.timeout = !!timeout; E.secs = Math.min(EXAM_MIN * 60, Math.round((Date.now() - E.t0) / 1000));
+  examMicStop(); xLightClose(); X = null; E.done = true; E.timeout = !!timeout; E.secs = Math.min(EXAM_MIN * 60, Math.round((Date.now() - E.t0) / 1000));
   const log = xStore.get(XLOG) || []; log.push(E); xStore.set(XLOG, log.slice(-40)); xStore.del(XKEY);
   examGuard(false); examResult(E);
 }

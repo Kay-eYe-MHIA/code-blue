@@ -98,7 +98,13 @@ const VOX = {
   "MO|Specialist: \"Nearest PCI centre is # hours away. What is your plan?\"": "mo16.mp3",
   "MO|Surgeon: \"On my way. Is he stable enough for CT?\"": "mo17.mp3",
   "MO|Orthopaedic MO: \"How sure are you? Should we wait for the LRINEC score?\"": "mo18.mp3",
-  "MO|Gastro MO: \"What is his risk score? When do you want the scope, and what if he keeps bleeding?\"": "mo19.mp3"
+  "MO|Gastro MO: \"What is his risk score? When do you want the scope, and what if he keeps bleeding?\"": "mo19.mp3",
+  "MO|MO: \"What do these extra leads show, and how does that change what you give him?\"": "mo20.mp3",
+  "MO|Orthopaedic MO: \"Read this pelvic film for me. What does it mean for him?\"": "mo21.mp3",
+  "MO|MO: \"Go through these bloods for me. Which organs are in trouble?\"": "mo22.mp3",
+  "MO|MO: \"What do you see on this film, and would a normal film reassure you?\"": "mo23.mp3",
+  "MO|MO: \"Interpret these results for me. What do they tell you about him?\"": "mo24.mp3",
+  "MO|MO: \"Interpret this full blood count against the one from the clinic.\"": "mo25.mp3"
 };
 const voxNorm = t => String(t).replace(/<[^>]+>/g, '').replace(/\d+/g, '#').replace(/\s+/g, ' ').trim();
 const voxQ = []; let voxEl = null;

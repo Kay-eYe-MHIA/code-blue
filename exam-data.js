@@ -14,7 +14,7 @@
 //   plan          : handover options [label, v] with v 1 correct, 0 wrong, -1 dangerous
 //
 // Marking is simplified from common Malaysian CPG / international guidance. Review against local protocols before use.
-const EXAM_MIN = 55;            // overall time limit in minutes
+const EXAM_MIN = 60;            // overall time limit in minutes
 const EXAM_ACCESS = '1357';     // PIN candidates need to enter the assessment
 const EXAM_PIN = '2468';        // assessor PIN for the marking sheet
 const STATION_SECS = 330;       // real seconds per simulated patient
@@ -259,3 +259,49 @@ const EXAM = [
     plan: [['HDU/ICU with hourly monitoring and HCT-guided fluids', 1], ['General ward with 4-hourly observations', 0], ['Discharge with a dengue card, review tomorrow', -1], ['Observe in Zon Hijau and repeat FBC in 6 hours', -1]],
   },
 ];
+
+/* ---------- investigation results shown as raw material (ECG, lab sheets, films) and the questions that ask for an interpretation ---------- */
+(() => {
+  const S = id => EXAM.find(s => s.id === id);
+  const M = (sid, aid, r, m) => { const o = S(sid).acts.find(a => a[0] === aid)[4]; o.r = r; o.m = m; };
+  const V = (sid, v) => S(sid).vivas.push(Object.assign({ secs: 60 }, v));
+  const lab = (title, rows, note) => ({ k: 'lab', title, rows, note });
+  const FILM = 'Film is up on the viewer.', SHEET = 'Results are back — on the results tray.';
+
+  M('stemi', 'ecg', '12-lead ECG recorded.', { k: 'ecg', v: 'inferior' });
+  M('stemi', 'rv', 'Right-sided and posterior leads recorded.', { k: 'ecg', v: 'rv' });
+  M('stemi', 'cxr', FILM, { k: 'xr', v: 'chest' });
+  M('stemi', 'bloods', SHEET, lab('Bloods', [['Haemoglobin', '14.1', 'g/dL', '13.0–17.0'], ['White cells', '11.2', '×10⁹/L', '4.0–11.0'], ['Platelets', '262', '×10⁹/L', '150–400'], ['Sodium', '138', 'mmol/L', '135–145'], ['Potassium', '4.4', 'mmol/L', '3.5–5.0'], ['Urea', '6.1', 'mmol/L', '2.5–7.1'], ['Creatinine', '98', 'µmol/L', '60–110'], ['Glucose (random)', '13.2', 'mmol/L', '3.9–7.8'], ['INR', '1.0', '', '0.8–1.2'], ['Troponin', 'pending', '', '']], 'Troponin will take about 1 hour.'));
+  S('stemi').vivas[0].show = 'ecg';
+  V('stemi', { on: 'rv', show: 'rv', q: 'MO: "What do these extra leads show, and how does that change what you give him?"', max: 3, rub: [['ST elevation in V4R', 'v4r|st.?elev|right.?sided'], ['Right ventricular infarction', 'right ventric|\\brv\\b'], ['No posterior ST elevation', 'posterior|v7|v8|v9'], ['Avoid nitrates / diuretics / opioid excess', 'nitrate|gtn|diuretic|frusemide|avoid'], ['Preload dependent — give fluid', 'preload|fluid|bolus|saline']] });
+
+  M('trauma', 'bloods', SHEET, lab('Venous blood gas + FBC', [['pH', '7.18', '', '7.35–7.45'], ['pCO₂', '38', 'mmHg', '35–45'], ['HCO₃', '14', 'mmol/L', '22–26'], ['Base excess', '−12', 'mmol/L', '−2 to +2'], ['Lactate', '6.8', 'mmol/L', '< 2.0'], ['Haemoglobin', '9.4', 'g/dL', '13.0–17.0'], ['Platelets', '188', '×10⁹/L', '150–400'], ['INR', '1.5', '', '0.8–1.2']], 'Group and crossmatch sent: 6 units.'));
+  M('trauma', 'cxr', FILM, { k: 'xr', v: 'chest', trauma: 1 });
+  M('trauma', 'pelx', FILM, { k: 'xr', v: 'pelvis' });
+  V('trauma', { on: 'pelx', show: 'pelx', q: 'Orthopaedic MO: "Read this pelvic film for me. What does it mean for him?"', max: 3, rub: [['Widened pubic symphysis (diastasis)', 'symphysis|diastasis|widen'], ['Open-book / AP compression injury', 'open.?book|ap compression|apc'], ['Sacroiliac joint disruption', 'sacro.?iliac|\\bsi\\b|si joint'], ['Major pelvic bleeding / unstable', 'bleed|h(a)?emorrhage|unstable|shock'], ['Binder / close the ring', 'binder|close|sheet']] });
+
+  M('sepsis', 'gluc', SHEET, lab('Point-of-care', [['Capillary glucose', '19.4', 'mmol/L', '3.9–7.8'], ['Blood ketones', '0.4', 'mmol/L', '< 0.6']]));
+  M('sepsis', 'lact', SHEET, lab('Venous blood gas', [['pH', '7.29', '', '7.35–7.45'], ['pCO₂', '30', 'mmHg', '35–45'], ['HCO₃', '16', 'mmol/L', '22–26'], ['Base excess', '−9', 'mmol/L', '−2 to +2'], ['Lactate', '4.6', 'mmol/L', '< 2.0']]));
+  M('sepsis', 'urine', SHEET, lab('Urine dipstick', [['Leucocytes', '3+', '', 'negative'], ['Nitrite', 'positive', '', 'negative'], ['Blood', '2+', '', 'negative'], ['Protein', '1+', '', 'negative'], ['Glucose', '2+', '', 'negative'], ['Ketones', 'negative', '', 'negative']], 'Urine sent for culture.'));
+  M('sepsis', 'bloods', SHEET, lab('Bloods', [['Haemoglobin', '11.8', 'g/dL', '12.0–15.0'], ['White cells', '22.4', '×10⁹/L', '4.0–11.0'], ['Platelets', '98', '×10⁹/L', '150–400'], ['Sodium', '134', 'mmol/L', '135–145'], ['Potassium', '4.9', 'mmol/L', '3.5–5.0'], ['Urea', '14.2', 'mmol/L', '2.5–7.1'], ['Creatinine', '210', 'µmol/L', '45–90'], ['Bilirubin', '22', 'µmol/L', '< 21'], ['ALT', '48', 'U/L', '< 40'], ['CRP', '280', 'mg/L', '< 5']]));
+  M('sepsis', 'cxr', FILM, { k: 'xr', v: 'chest' });
+  V('sepsis', { on: 'bloods', show: 'bloods', q: 'MO: "Go through these bloods for me. Which organs are in trouble?"', max: 3, rub: [['Leucocytosis / raised CRP — infection', 'white|wcc|wbc|twc|leu[ck]ocyt|crp|infect'], ['Thrombocytopenia', 'platelet|thrombocytop'], ['Acute kidney injury', 'creatinine|urea|kidney|renal|aki'], ['Liver / bilirubin mildly raised', 'bilirubin|liver|alt'], ['Organ dysfunction = sepsis / SOFA', 'organ|sofa|dysfunction']] });
+
+  M('nf', 'gluc', SHEET, lab('Point-of-care', [['Capillary glucose', '24.8', 'mmol/L', '3.9–7.8'], ['Blood ketones', '3.1', 'mmol/L', '< 0.6']]));
+  M('nf', 'bloods', SHEET, lab('Bloods', [['Haemoglobin', '10.8', 'g/dL', '13.0–17.0'], ['White cells', '26.0', '×10⁹/L', '4.0–11.0'], ['Platelets', '182', '×10⁹/L', '150–400'], ['Sodium', '128', 'mmol/L', '135–145'], ['Potassium', '5.2', 'mmol/L', '3.5–5.0'], ['Urea', '16.0', 'mmol/L', '2.5–7.1'], ['Creatinine', '190', 'µmol/L', '60–110'], ['Glucose', '24.0', 'mmol/L', '3.9–7.8'], ['CRP', '310', 'mg/L', '< 5'], ['Creatine kinase', '2400', 'U/L', '< 200']]));
+  M('nf', 'vbg', SHEET, lab('Venous blood gas', [['pH', '7.21', '', '7.35–7.45'], ['pCO₂', '26', 'mmHg', '35–45'], ['HCO₃', '12', 'mmol/L', '22–26'], ['Lactate', '4.2', 'mmol/L', '< 2.0']]));
+  M('nf', 'xr', FILM, { k: 'xr', v: 'leg' });
+  S('nf').vivas[1].show = 'bloods';
+  V('nf', { on: 'xr', show: 'xr', q: 'MO: "What do you see on this film, and would a normal film reassure you?"', max: 2, rub: [['Gas in the soft tissues', 'gas|air|emphysema|lucen'], ['Along the fascial / tissue planes', 'plane|fascia|soft tissue'], ['No fracture / bone intact', 'no fracture|bone|intact|osteomyel'], ['A normal film does not exclude it', 'not (exclude|rule|reassur)|does ?n.?t|no[,.]|cannot|clinical']] });
+
+  M('ugib', 'bloods', SHEET, lab('Bloods', [['Haemoglobin', '6.1', 'g/dL', '13.0–17.0'], ['White cells', '9.8', '×10⁹/L', '4.0–11.0'], ['Platelets', '58', '×10⁹/L', '150–400'], ['INR', '2.1', '', '0.8–1.2'], ['APTT', '48', 's', '25–35'], ['Urea', '18.0', 'mmol/L', '2.5–7.1'], ['Creatinine', '88', 'µmol/L', '60–110'], ['Bilirubin', '86', 'µmol/L', '< 21'], ['Albumin', '24', 'g/L', '35–50'], ['ALT', '62', 'U/L', '< 40']], 'Group and crossmatch sent: 6 units.'));
+  M('ugib', 'vbg', SHEET, lab('Venous blood gas', [['pH', '7.24', '', '7.35–7.45'], ['HCO₃', '15', 'mmol/L', '22–26'], ['Lactate', '6.2', 'mmol/L', '< 2.0']]));
+  S('ugib').vivas[0].show = 'bloods';
+  V('ugib', { on: 'bloods', show: 'bloods', q: 'MO: "Interpret these results for me. What do they tell you about him?"', max: 3, rub: [['Severe anaemia', 'an(a)?emi|h(a)?emoglobin|\\bhb\\b'], ['Thrombocytopenia', 'platelet|thrombocytop'], ['Coagulopathy (INR, APTT)', 'inr|aptt|coagulopath|clotting'], ['Raised urea with normal creatinine — upper GI bleed', 'urea'], ['Chronic liver disease (bilirubin, albumin)', 'bilirubin|albumin|liver|cirrho']] });
+
+  M('dengue', 'fbc', SHEET, lab('Full blood count', [['Haematocrit', '48', '%', '36–46'], ['Haemoglobin', '15.8', 'g/dL', '12.0–15.0'], ['Platelets', '32', '×10⁹/L', '150–400'], ['White cells', '2.1', '×10⁹/L', '4.0–11.0']], 'Clinic FBC on day 3: HCT 38%, platelets 96, white cells 3.4.'));
+  M('dengue', 'bloods', SHEET, lab('Bloods', [['AST', '480', 'U/L', '< 40'], ['ALT', '310', 'U/L', '< 40'], ['Albumin', '30', 'g/L', '35–50'], ['Creatinine', '96', 'µmol/L', '45–90'], ['Glucose', '4.4', 'mmol/L', '3.9–7.8'], ['Lactate', '3.8', 'mmol/L', '< 2.0'], ['HCO₃', '18', 'mmol/L', '22–26']], 'Group and crossmatch sent.'));
+  M('dengue', 'hct2', 'Three hours on: HR 128, BP 85/70, abdomen more distended. Repeat FBC is back.', lab('Repeat full blood count', [['Haematocrit', '36', '%', '36–46'], ['Haemoglobin', '11.6', 'g/dL', '12.0–15.0'], ['Platelets', '28', '×10⁹/L', '150–400']], 'Previous HCT 48% three hours ago.'));
+  S('dengue').vivas[1].show = 'hct2';
+  V('dengue', { on: 'fbc', show: 'fbc', q: 'MO: "Interpret this full blood count against the one from the clinic."', max: 3, rub: [['Rising haematocrit / haemoconcentration', 'h(a)?ematocrit|hct|h(a)?emoconcentrat'], ['Rise of 20% or more from baseline', '20|baseline|rise|increas'], ['Thrombocytopenia, falling fast', 'platelet|thrombocytop'], ['Leucopenia', 'white|wcc|leu[ck]open'], ['Plasma leakage — critical phase', 'leak|critical']] });
+})();
